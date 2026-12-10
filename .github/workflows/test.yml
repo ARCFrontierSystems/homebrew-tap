@@ -1,0 +1,33 @@
+name: brew test
+
+# Builds every formula from source with Homebrew, then runs its test and audit.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - name: Set up Homebrew
+        uses: Homebrew/actions/setup-homebrew@main
+      - name: Install Kinet from source
+        run: brew install --build-from-source --verbose arcfrontiersystems/tap/kinet
+      - name: Formula test
+        run: brew test --verbose arcfrontiersystems/tap/kinet
+      - name: Audit
+        run: brew audit --strict arcfrontiersystems/tap/kinet
+      - name: Try it
+        run: |
+          kinet --version
+          kinet completions zsh | head -1
+          ls "$(brew --prefix)/share/zsh/site-functions/_kinet"
